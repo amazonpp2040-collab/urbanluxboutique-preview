@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 900" role="presentation" aria-hidden="true">
+  <defs>
+    <linearGradient id="paper" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#e8dfcf"/>
+      <stop offset="1" stop-color="#cdbb9f"/>
+    </linearGradient>
+    <linearGradient id="drape" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#51483d"/>
+      <stop offset=".5" stop-color="#272621"/>
+      <stop offset="1" stop-color="#151614"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#f1d8a6"/>
+      <stop offset=".45" stop-color="#b99156"/>
+      <stop offset="1" stop-color="#76552e"/>
+    </linearGradient>
+    <filter id="shadow" x="-.3" y="-.3" width="1.6" height="1.7">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+  </defs>
+  <rect width="820" height="900" fill="url(#paper)"/>
+  <circle cx="612" cy="190" r="108" fill="#f4eddf" opacity=".78"/>
+  <path d="M0 0h820v165c-108-55-198-55-280 5s-190 77-317 30C120 166 45 162 0 192z" fill="#efe9dd" opacity=".72"/>
+  <path d="M46 746c152-66 280-46 378-13 117 40 216 26 342-35v202H0v-102z" fill="#ae9a7c" opacity=".58"/>
+  <ellipse cx="435" cy="710" rx="280" ry="64" fill="#2b2822" opacity=".35" filter="url(#shadow)"/>
+  <path d="M100 605c99-88 167-195 204-322 23-78 73-134 152-167-49 94-43 192 18 292 48 79 107 139 177 180-133 33-256 46-370 38-75-5-135-12-181-21z" fill="url(#drape)"/>
+  <path d="M263 650c40-80 86-160 137-241 31-48 50-97 58-145 14 59 44 119 89 178 44 58 85 105 124 141-135 47-271 70-408 67z" fill="#39352e" opacity=".82"/>
+  <path d="M262 587c61-48 119-73 176-73 69 0 133 37 194 111-77 35-180 54-309 57-64 1-120-4-168-16 45-32 81-58 107-79z" fill="#6c5b45" opacity=".7"/>
+  <ellipse cx="484" cy="472" rx="123" ry="147" fill="none" stroke="url(#gold)" stroke-width="20" transform="rotate(24 484 472)"/>
+  <ellipse cx="484" cy="472" rx="86" ry="108" fill="none" stroke="#f1dfbd" stroke-opacity=".72" stroke-width="2" transform="rotate(24 484 472)"/>
+  <circle cx="579" cy="371" r="16" fill="url(#gold)"/>
+  <path d="M603 712c49-24 97-27 144-9" fill="none" stroke="#eee3d0" stroke-opacity=".62" stroke-width="2"/>
+  <path d="M74 249c61 18 100 58 117 121" fill="none" stroke="#fff9ef" stroke-opacity=".65" stroke-width="2"/>
+  <text x="44" y="840" fill="#39342d" font-family="Georgia,serif" font-size="14" letter-spacing="4">URBANLUX — AN EDITORIAL STUDY</text>
+</svg>
