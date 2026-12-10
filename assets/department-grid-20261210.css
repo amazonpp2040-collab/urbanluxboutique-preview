@@ -18,3 +18,5 @@
 @media(max-width:900px){.department-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.department-card{min-height:166px;padding:1rem}.department-link{font-size:.58rem;letter-spacing:.05em}.department-orbit{width:17px;height:17px}.department-empty{grid-template-columns:1fr}.department-empty-mark{width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){.department-card{transition:none}}
+
+.page-hero .breadcrumb,.page-hero .breadcrumb a,.page-hero .breadcrumb span{color:#fff}.page-hero .breadcrumb a:hover{text-decoration-thickness:2px}
