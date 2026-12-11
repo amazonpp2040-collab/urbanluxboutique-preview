@@ -9,7 +9,7 @@ test('secondary pages contain waterfall target and honest empty state',async()=>
 });
 test('waterfall is clearly noncommercial and responsive',async()=>{
  const nav=await read('assets/navigation.js'),css=await read('assets/shoes-category.css'),build=await read('build-site.mjs');
- assert.match(nav,/Image placeholder/);assert.match(nav,/Not for sale/);assert.match(nav,/no prices, stock or purchase links/);
+ assert.match(nav,/Image placeholder/);assert.match(nav,/Not for sale/);assert.match(nav,/no prices, stock or purchase options/);
  assert.match(css,/columns:4/);assert.match(css,/columns:3/);assert.match(css,/columns:2/);assert.ok(build.includes('waterfall-slot-art'));
 });
 
