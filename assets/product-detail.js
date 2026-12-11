@@ -10,7 +10,7 @@
   if (!api?.ready) { showError('Product details are unavailable because the approved catalog connection is not configured.'); return; }
 
   const name=page.querySelector('[data-product-name]');
-  const breadcrumb=page.querySelector('[data-product-breadcrumb]');
+  const breadcrumb=document.querySelector('[data-product-breadcrumb]');
   const sku=page.querySelector('[data-product-sku]');
   const price=page.querySelector('[data-product-price]');
   const description=page.querySelector('[data-product-description]');
