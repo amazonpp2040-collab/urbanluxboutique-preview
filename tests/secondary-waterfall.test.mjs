@@ -45,8 +45,8 @@ test('preview cards navigate to noncommercial detail and back',async()=>{
  const js=await read('assets/demo-detail.js');
  assert.match(nav,/waterfall-demo-link/);
  assert.ok(nav.includes('product-demo/index.html'));
- assert.match(demo,/Not for sale/);
- assert.match(demo,/data-demo-back/);
+ assert.match(demo,/not for sale/i);
+ assert.match(demo,/data-demo-back/); assert.match(demo,/gallery-thumbs/); assert.match(demo,/data-size-option/);
  assert.ok(demo.includes('assets/demo-detail.js'));
  assert.match(js,/sample>=1/);
  assert.match(js,/Back to category/);
