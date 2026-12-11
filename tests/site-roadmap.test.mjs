@@ -47,13 +47,13 @@ test('Shop includes real-catalog search, department, sort, reset and result cont
 test('local fragment navigation points to real page sections',async()=>{
   const htmlRoutes=[...routes,'product-demo/index.html'];
   const documents=new Map(await Promise.all(htmlRoutes.map(async route=>[route,await read(route)])));
-  const idsByRoute=new Map([...documents].map(([route,html])=>[route,new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map(match=>match[1]))]));
+  const idsByRoute=new Map([...documents].map(([route,html])=>[route,new Set([...html.matchAll(/id="([^"]+)"/g)].map(match=>match[1]))]));
   for(const [route,html] of documents){
     for(const [,href] of html.matchAll(/href="([^"]+)"/g)){
       if(/^(?:https?:|mailto:|tel:|data:|javascript:)/i.test(href))continue;
       const target=new URL(href,`https://preview.invalid/${route}`);
       if(!target.hash)continue;
-      const targetRoute=target.pathname.replace(/^\\//,'')||'index.html';
+      const targetRoute=target.pathname.slice(1)||'index.html';
       const ids=idsByRoute.get(targetRoute);
       if(ids)assert.ok(ids.has(target.hash.slice(1)),`${route} links to missing #${target.hash.slice(1)} in ${targetRoute}`);
     }
