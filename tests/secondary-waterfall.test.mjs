@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const read=p=>readFile(new URL('../'+p,import.meta.url),'utf8');
+test('secondary pages contain waterfall target and honest empty state',async()=>{
+ for(const path of ['categories/sunglasses/aviator/index.html','categories/belts/leather/index.html','categories/jewelry/rings/index.html','categories/accessories/hats/index.html']){
+  const html=await read(path);assert.match(html,/class="shoe-brand-products" data-product-grid/);assert.match(html,/No verified .* to display/);
+ }
+});
+test('waterfall is clearly noncommercial and responsive',async()=>{
+ const nav=await read('assets/navigation.js'),css=await read('assets/shoes-category.css'),build=await read('build-site.mjs');
+ assert.match(nav,/Image placeholder/);assert.match(nav,/Not for sale/);assert.match(nav,/no prices, stock or purchase links/);
+ assert.match(css,/columns:4/);assert.match(css,/columns:3/);assert.match(css,/columns:2/);assert.ok(build.includes('waterfall-slot-art'));
+});
