@@ -23,3 +23,56 @@
   state.append(note);
  }
 })();
+
+
+/* Approved read-only product feed for secondary waterfall pages.
+   Requires explicit Store API root AND explicit approved subtype taxonomy slug. */
+(function(){
+ 'use strict';
+ var grid=document.querySelector('.shoe-brand-products[data-product-grid]');
+ if(!grid)return;
+ var root=document.documentElement.dataset.wcStoreApi||'';
+ var slug=grid.dataset.approvedCategorySlug||'';
+ if(!root||!slug)return;
+ var api=window.ULBStoreApi;
+ if(!api||!api.ready)return;
+ var token=slug.trim();
+ if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(token))return;
+ var state=grid.nextElementSibling;
+ var clearPreview=function(){grid.replaceChildren();grid.classList.remove('is-waterfall-preview');grid.removeAttribute('aria-label');};
+ var showError=function(message){if(state&&state.classList.contains('catalog-state')){state.style.display='block';var p=state.querySelector('p');if(p)p.textContent=message;}};
+ var validImage=function(value){try{var u=new URL(value,location.href);return ['https:','http:'].includes(u.protocol)?u.href:'';}catch{return '';}};
+ var fallback=function(){var box=document.createElement('div');box.className='waterfall-image-fallback';box.textContent='Image unavailable';return box;};
+ api.get('products',{category:token,per_page:24,page:1}).then(function(result){
+  var products=Array.isArray(result.data)?result.data:[];
+  if(!products.length)return;
+  clearPreview();
+  var count=0;
+  products.forEach(function(product){
+   if(!product||!Number.isInteger(Number(product.id))||!product.name)return;
+   var card=document.createElement('a');card.className='waterfall-live-product';
+   card.href=new URL('../../../product/index.html?product_id='+encodeURIComponent(product.id),location.href).href;
+   var imageWrap=document.createElement('div');imageWrap.className='waterfall-live-media';
+   var first=Array.isArray(product.images)?product.images[0]:null;
+   var url=first&&first.src?validImage(first.src):'';
+   if(url){
+    var img=document.createElement('img');img.src=url;img.alt=first.alt||product.name;
+    img.loading='lazy';img.decoding='async';img.addEventListener('error',function(){imageWrap.replaceChildren(fallback());},{once:true});
+    imageWrap.append(img);
+   }else imageWrap.append(fallback());
+   var info=document.createElement('div');info.className='waterfall-live-info';
+   var name=document.createElement('strong');name.textContent=product.name;info.append(name);
+   var prices=product.prices;
+   if(prices&&prices.price!=null&&prices.currency_code){
+    var digits=Number(prices.currency_minor_unit);
+    var amount=Number(prices.price)/Math.pow(10,digits);
+    if(Number.isInteger(digits)&&digits>=0&&digits<=6&&Number.isFinite(amount)){
+     try{var price=document.createElement('span');price.textContent=new Intl.NumberFormat('en',{style:'currency',currency:prices.currency_code}).format(amount);info.append(price);}catch{}
+    }
+   }
+   card.append(imageWrap,info);grid.append(card);count++;
+  });
+  if(!count){showError('No verified products are available for this category.');return;}
+  if(state&&state.classList.contains('catalog-state'))state.style.display='none';
+ }).catch(function(){showError('The approved catalog could not be loaded. No unverified products have been substituted.');});
+})();

@@ -24,3 +24,17 @@ test('mobile waterfall refinement has protected card widths and spacing',async()
  assert.match(qa,/cardOverflow/);
  assert.match(qa,/clipped/);
 });
+
+test('live waterfall requires explicit approved taxonomy and safe image handling',async()=>{
+ const nav=await read('assets/navigation.js');
+ const css=await read('assets/shoes-category.css');
+ assert.match(nav,/approvedCategorySlug/);
+ assert.match(nav,/dataset\.wcStoreApi/);
+ assert.match(nav,/loading='lazy'/);
+ assert.match(nav,/decoding='async'/);
+ assert.match(nav,/Image unavailable/);
+ assert.match(nav,/encodeURIComponent\(product\.id\)/);
+ assert.match(nav,/replaceChildren\(fallback\(\)\)/);
+ assert.match(css,/height:auto/);
+ assert.match(css,/object-fit:contain/);
+});

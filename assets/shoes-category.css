@@ -43,3 +43,15 @@
  .waterfall-slot-art{padding:10px}
  .waterfall-slot-meta{padding:9px;min-height:64px}
 }
+
+/* Approved live waterfall cards: natural image proportions, safe loading states. */
+.shoe-brand-products>.waterfall-live-product{display:block;width:100%;max-width:100%;break-inside:avoid;page-break-inside:avoid;margin:0 0 1rem;overflow:hidden;border:1px solid #dbe1e8;background:#fff;color:#101820;text-decoration:none}
+.waterfall-live-media{display:block;width:100%;min-height:130px;background:#edf0f4;overflow:hidden}
+.waterfall-live-media img{display:block;width:100%;height:auto;max-width:100%;object-fit:contain}
+.waterfall-image-fallback{display:grid;place-items:center;min-height:180px;padding:1rem;text-align:center;color:#526170;font-size:.8rem}
+.waterfall-live-info{display:flex;flex-direction:column;gap:.35rem;padding:.8rem .9rem;overflow-wrap:anywhere;line-height:1.4}
+.waterfall-live-info strong{font-size:.85rem}
+.waterfall-live-info span{font-size:.78rem}
+.waterfall-live-product:focus-visible{outline:3px solid #1457ff;outline-offset:3px}
+@media(max-width:700px){.shoe-brand-products>.waterfall-live-product{margin-bottom:12px}.waterfall-live-info{padding:10px 11px}.waterfall-live-info strong{font-size:.75rem}.waterfall-image-fallback{min-height:130px}}
+@media(max-width:390px){.shoe-brand-products>.waterfall-live-product{margin-bottom:10px}.waterfall-live-info{padding:9px}}
