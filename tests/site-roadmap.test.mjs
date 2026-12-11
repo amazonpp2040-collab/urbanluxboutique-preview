@@ -45,7 +45,7 @@ test('all four footwear subcategory pages have hierarchy breadcrumbs, parent nav
     assert.match(page,/<div class="shoe-brand-products" data-product-grid><\/div>/);
     assert.ok(page.includes(`<h3>No ${label} products to display.</h3>`));
     assert.match(page,/data-wc-store-api=""/);
-    assert.doesNotMatch(page,/assets\/catalog\.js/);
+    assert.match(page,/assets\/catalog\.js/);
     assert.doesNotMatch(page,/<(?:del|ins)[^>]*>|\$\s?\d|\b\d+\s+reviews?\b/i);
   }
 });
@@ -123,12 +123,12 @@ test('catalog and detail code read only public Store API GETs and never invent p
   assert.match(source,/No demo products or prices are substituted/);
 });
 
-test('empty department pages query by slug without requiring a non-empty categories lookup',async()=>{
+test('empty departments and missing mappings never query the unfiltered catalog',async()=>{
   const catalog=await read('assets/catalog.js');
-  assert.match(catalog,/if\s*\(categorySlug\)\s*return/);
+  assert.match(catalog,/if \(categorySlug && categoryId === null\)/);
   assert.match(catalog,/category:\s*selectedCategory/);
   assert.match(catalog,/hide_empty:false/);
-  assert.doesNotMatch(catalog,/found\s*=\s*categories\.find/);
+  assert.match(catalog,/item\.slug === categorySlug/);
 });
 
 test('homepage catalog cards route to the local read-only detail template',async()=>{

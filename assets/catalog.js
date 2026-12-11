@@ -1,10 +1,13 @@
 (() => {
   'use strict';
-  const page = document.querySelector('[data-catalog-page]');
+  const scriptUrl = document.currentScript.src;
+  const brand = location.pathname.match(/\/categories\/shoes\/(nike|adidas|jordan|dior)\/(?:index\.html)?$/)?.[1];
+  const brandGrid = brand && document.querySelector('.shoe-brand-products[data-product-grid]');
+  const page = document.querySelector('[data-catalog-page]') || brandGrid?.parentElement;
   if (!page) return;
   const api = window.ULBStoreApi;
   const grid = page.querySelector('[data-product-grid]');
-  const state = page.querySelector('[data-catalog-state]');
+  const state = page.querySelector('[data-catalog-state], .catalog-state');
   const count = page.querySelector('[data-catalog-count]');
   const search = page.querySelector('[data-catalog-search]');
   const categorySelect = page.querySelector('[data-catalog-category]');
@@ -14,16 +17,20 @@
 
   const showState = (title,message) => {
     state.hidden = false;
-    state.querySelector('h2').textContent = title;
+    const heading = state.querySelector('h2, h3, strong');
+    if (heading) heading.textContent = title;
     state.querySelector('p').textContent = message;
     grid.setAttribute('aria-busy','false');
   };
   if (!api?.ready) {
+    if (brand) return;
     showState('Product catalog is not connected.','Published listings will appear after an approved WooCommerce Store API connection is configured.');
     return;
   }
 
-  const categorySlug = page.dataset.categorySlug || '';
+  const categorySlug = brand || page.dataset.categorySlug || '';
+  let categoryId = null;
+  grid.classList.add('catalog-waterfall');
   let requestNumber = 0;
   let pageNumber = 1;
   let canLoadMore = false;
@@ -38,37 +45,31 @@
     grid.after(moreButton);
   }
 
-  const formatPrice = (prices) => {
-    if (!prices || prices.price == null || !prices.currency_code) return '';
-    const digits = Number(prices.currency_minor_unit);
-    if (!Number.isInteger(digits) || digits < 0 || digits > 6) return '';
-    const amount = Number(prices.price) / (10 ** digits);
-    if (!Number.isFinite(amount)) return '';
-    try { return new Intl.NumberFormat('en',{style:'currency',currency:prices.currency_code}).format(amount); }
-    catch { return ''; }
-  };
-
-  const cardFor = (product) => {
-    if (!product || !Number.isInteger(Number(product.id)) || !product.name) return null;
+  const cardFor = (raw) => {
+    const product = api.normalize(raw);
+    if (!product) return null;
     const card = document.createElement('a');
-    card.className = 'live-product-card';
-    const productPath = categorySlug ? '../../product/index.html' : '../product/index.html';
-    card.href = new URL(`${productPath}?product_id=${encodeURIComponent(product.id)}`,location.href).href;
+    card.className = 'waterfall-live-product live-product-card';
+    const detail = new URL('../product/index.html',scriptUrl);
+    detail.searchParams.set('product_id',String(product.id));
+    card.href = detail.href;
     const image = document.createElement('img');
     image.loading = 'lazy';
+    image.decoding = 'async';
     const firstImage = product.images?.[0];
     image.alt = firstImage?.alt || product.name;
-    if (firstImage?.src) {
-      const imageUrl = new URL(firstImage.src,location.href);
-      if (['https:','http:'].includes(imageUrl.protocol)) image.src = imageUrl.href;
-    }
-    card.append(image);
+    const fallback = document.createElement('div');
+    fallback.className = 'waterfall-image-fallback';
+    fallback.textContent = 'Image unavailable';
+    image.addEventListener('error', () => image.replaceWith(fallback), {once:true});
+    if (firstImage) image.src = firstImage.src;
+    card.append(firstImage ? image : fallback);
     const meta = document.createElement('span');
     meta.className = 'live-product-meta';
     const name = document.createElement('strong');
     name.textContent = product.name;
     meta.append(name);
-    const priceText = formatPrice(product.prices);
+    const priceText = api.formatPrice(product);
     if (priceText) {
       const price = document.createElement('span');
       price.className = 'live-product-price';
@@ -80,12 +81,18 @@
   };
 
   const resolveCategories = async () => {
-    // The Store API products endpoint accepts a category slug directly. Avoid
-    // resolving it through a hide_empty categories list, which omits empty
-    // departments and can make a valid empty category look like an error.
-    if (categorySlug) return;
-    const {data} = await api.get('products/categories',{per_page:100,hide_empty:false});
-    const categories = Array.isArray(data) ? data : [];
+    const categories = [];
+    for (let page = 1; ; page++) {
+      const {data,totalPages} = await api.get('products/categories',{per_page:100,hide_empty:false,page});
+      if (!Array.isArray(data)) throw new Error('Invalid category response');
+      categories.push(...data);
+      if (page >= (totalPages ?? 1)) break;
+    }
+    if (categorySlug) {
+      const parent = brand ? categories.find(item => item.slug === 'shoes' && item.parent === 0)?.id : 0;
+      categoryId = categories.find(item => item.slug === categorySlug && Number.isSafeInteger(item.id) && item.id > 0 && item.parent === parent)?.id ?? null;
+      return;
+    }
     if (categorySelect) {
       for (const item of categories) {
         const option = document.createElement('option');
@@ -97,6 +104,10 @@
   };
 
   const load = async (append=false) => {
+    if (categorySlug && categoryId === null) {
+      showState('No published products found.','This section has no matching WooCommerce category.');
+      return;
+    }
     const current = ++requestNumber;
     if (!append) {
       pageNumber = 1;
@@ -104,24 +115,30 @@
       state.hidden = true;
       grid.setAttribute('aria-busy','true');
     }
+    state.hidden = true;
     const orderValue = sort?.value || 'date_desc';
     const [orderby,order] = orderValue === 'price_asc' ? ['price','asc'] : orderValue === 'price_desc' ? ['price','desc'] : ['date','desc'];
-    const selectedCategory = categorySlug || (categorySelect?.value || '');
+    const selectedCategory = categoryId ?? (categorySelect?.value || '');
+    moreButton.disabled = true;
     const params = {per_page:12,page:pageNumber,orderby,order,search:search?.value?.trim() || '',category:selectedCategory};
     try {
-      const {data,total} = await api.get('products',params);
+      const {data,total,totalPages} = await api.get('products',params);
       if (current !== requestNumber) return;
-      const products = Array.isArray(data) ? data : [];
+      if (!Array.isArray(data)) throw new Error('Invalid products response');
+      const products = data;
       const cards = products.map(cardFor).filter(Boolean);
       cards.forEach(card=>grid.append(card));
-      canLoadMore = Boolean(total && pageNumber * 12 < total);
+      canLoadMore = totalPages !== null ? pageNumber < totalPages : total !== null && pageNumber * 12 < total;
+      moreButton.disabled = false;
       moreButton.hidden = !canLoadMore;
       if (count) count.textContent = total ? `${Math.min(pageNumber*12,total)} of ${total} published products` : '';
       grid.setAttribute('aria-busy','false');
       if (!grid.children.length) showState('No published products found.','Try another search or department, or check back when approved catalog items are published.');
     } catch {
       if (current !== requestNumber) return;
-      moreButton.hidden = true;
+      if (append) pageNumber--;
+      moreButton.disabled = false;
+      moreButton.hidden = !append;
       showState('Catalog temporarily unavailable.','The read-only product feed could not be reached. No demo products or prices are substituted.');
     }
   };

@@ -6,7 +6,7 @@
   const state = page.querySelector('[data-product-state]');
   const id = new URLSearchParams(location.search).get('product_id');
   const showError = (message) => { state.hidden=false; state.textContent=message; };
-  if (!id || !/^\d+$/.test(id)) { showError('Choose a published catalog item from Shop to view its details.'); return; }
+  if (!/^[1-9]\d*$/.test(id || '') || !Number.isSafeInteger(Number(id))) { showError('Choose a published catalog item from Shop to view its details.'); return; }
   if (!api?.ready) { showError('Product details are unavailable because the approved catalog connection is not configured.'); return; }
 
   const name=page.querySelector('[data-product-name]');
@@ -19,48 +19,92 @@
   const number=(document.documentElement.dataset.whatsappNumber || '').replace(/\D/g,'');
   const actions=page.querySelector('[data-inquiry-actions]');
 
-  const money = (prices) => {
-    if (!prices || prices.price == null || !prices.currency_code) return '';
-    const digits=Number(prices.currency_minor_unit);
-    const amount=Number(prices.price)/(10**digits);
-    if (!Number.isFinite(amount) || !Number.isInteger(digits) || digits<0 || digits>6) return '';
-    try{return new Intl.NumberFormat('en',{style:'currency',currency:prices.currency_code}).format(amount)}catch{return '';}
+  const dialog = document.querySelector('.gallery-dialog');
+  const zoomImage = dialog.querySelector('img');
+  const fallback = () => {
+    const label = document.createElement('span');
+    label.className = 'image-fallback';
+    label.textContent = 'Image unavailable';
+    return label;
   };
+  const watchImage = img => img.addEventListener('error', () => img.replaceWith(fallback()), {once:true});
+  zoomImage.addEventListener('error', () => {
+    zoomImage.hidden = true;
+    zoomImage.nextElementSibling.hidden = false;
+  });
+  imageBox.addEventListener('click', () => {
+    const image = imageBox.querySelector('img');
+    if (!image?.naturalWidth) return;
+    zoomImage.hidden = false;
+    zoomImage.nextElementSibling.hidden = true;
+    zoomImage.alt = image.alt;
+    zoomImage.src = image.currentSrc;
+    dialog.showModal();
+  });
+  dialog.querySelector('button').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
   const setImage=(image,button=null)=>{
     imageBox.replaceChildren();
     const img=document.createElement('img');
-    const safeImageUrl=new URL(image.src,location.href);
-    if(!['https:','http:'].includes(safeImageUrl.protocol))return;
-    img.src=safeImageUrl.href;
+    watchImage(img);
+    if (button && button !== thumbs.firstElementChild) img.decoding = 'async';
+    img.src=image.src;
     img.alt=image.alt || name.textContent;
     img.loading='eager';
     imageBox.append(img);
     thumbs.querySelectorAll('button').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
   };
-  api.get(`products/${id}`).then(({data:product})=>{
-    if (!product || Number(product.id)!==Number(id)) throw new Error('Product identity mismatch');
+  api.get(`products/${id}`).then(({data})=>{
+    const product = api.normalize(data);
+    if (!product || product.id!==Number(id)) throw new Error('Product identity mismatch');
     name.textContent=product.name || 'Product';
     breadcrumb.textContent=product.name || 'Product';
     sku.textContent=product.sku ? `SKU: ${product.sku}` : '';
-    price.textContent=money(product.prices) || 'Price information unavailable';
-    const raw=product.short_description || product.description || '';
+    price.textContent=api.formatPrice(product);
+    const raw=product.description || '';
     const parsed=new DOMParser().parseFromString(raw,'text/html');
     description.textContent=parsed.body.textContent.trim();
-    const images=Array.isArray(product.images)?product.images.filter(image=>{
-      if(!image?.src)return false;
-      try{return ['https:','http:'].includes(new URL(image.src,location.href).protocol)}catch{return false;}
-    }):[];
+    const images=product.images;
+    const facts = page.querySelector('[data-product-facts]');
+    const appendFact = (label, value) => {
+      if (!value) return;
+      const term = document.createElement('dt');
+      const detail = document.createElement('dd');
+      term.textContent = label;
+      detail.textContent = value;
+      facts.append(term, detail);
+      facts.hidden = false;
+    };
+    appendFact('Brand', product.brands.map(item => item.name).join(', '));
+    appendFact('Categories', product.categories.map(item => item.name).join(', '));
+    for (const attribute of product.attributes) {
+      const terms = Array.isArray(attribute.terms) ? attribute.terms.map(term => term?.name).filter(Boolean) : [];
+      appendFact(attribute.name, terms.join(', '));
+    }
+    if (product.availability !== null) appendFact('Availability', product.availability ? 'In stock' : 'Out of stock');
     if (images.length) {
       setImage(images[0]);
       images.forEach((image,index)=>{
         const button=document.createElement('button');
+        button.className='gallery-thumb';
         button.type='button';
         button.setAttribute('aria-label',`Show product image ${index+1}`);
         button.setAttribute('aria-pressed',String(index===0));
-        const thumb=document.createElement('img'); thumb.src=new URL(image.src,location.href).href; thumb.alt=''; thumb.loading='lazy'; button.append(thumb);
+        const thumb=document.createElement('img');
+        watchImage(thumb);
+        thumb.src=image.src;
+        thumb.alt='';
+        thumb.loading='lazy';
+        thumb.decoding='async';
+        button.append(thumb);
         button.addEventListener('click',()=>setImage(image,button));
         thumbs.append(button);
       });
+    } else {
+      imageBox.append(fallback());
+      imageBox.disabled = true;
     }
     if (number.length>=7 && number.length<=15 && actions) {
       actions.hidden=false;

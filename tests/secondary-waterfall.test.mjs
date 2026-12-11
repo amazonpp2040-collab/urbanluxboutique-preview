@@ -25,16 +25,17 @@ test('mobile waterfall refinement has protected card widths and spacing',async()
  assert.match(qa,/clipped/);
 });
 
-test('live waterfall requires explicit approved taxonomy and safe image handling',async()=>{
+test('live waterfall resolves actual taxonomy and handles missing images safely',async()=>{
  const nav=await read('assets/navigation.js');
+ const catalog=await read('assets/catalog.js');
  const css=await read('assets/shoes-category.css');
- assert.match(nav,/approvedCategorySlug/);
  assert.match(nav,/dataset\.wcStoreApi/);
- assert.match(nav,/loading='lazy'/);
- assert.match(nav,/decoding='async'/);
- assert.match(nav,/Image unavailable/);
- assert.match(nav,/encodeURIComponent\(product\.id\)/);
- assert.match(nav,/replaceChildren\(fallback\(\)\)/);
+ assert.match(catalog,/item\.parent === parent/);
+ assert.match(catalog,/loading = 'lazy'/);
+ assert.match(catalog,/decoding = 'async'/);
+ assert.match(catalog,/Image unavailable/);
+ assert.match(catalog,/searchParams\.set\('product_id',String\(product\.id\)\)/);
+ assert.match(catalog,/image\.replaceWith\(fallback\)/);
  assert.match(css,/height:auto/);
  assert.match(css,/object-fit:contain/);
 });

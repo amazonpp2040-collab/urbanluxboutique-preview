@@ -11,6 +11,7 @@ on:
       - 'build-site.mjs'
       - 'scripts/responsive-visual-qa.mjs'
       - 'scripts/product-demo-qa.mjs'
+      - 'scripts/catalog-v1-qa.mjs'
       - '.github/workflows/responsive-visual-qa.yml'
 
 permissions:
@@ -38,6 +39,7 @@ jobs:
           trap 'kill "$server_pid"' EXIT
           curl --retry 5 --retry-connrefused --fail --silent http://127.0.0.1:8080/ -o /dev/null
           PREVIEW_URL=http://127.0.0.1:8080/ node scripts/product-demo-qa.mjs
+          PREVIEW_URL=http://127.0.0.1:8080/ node scripts/catalog-v1-qa.mjs
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
