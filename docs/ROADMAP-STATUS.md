@@ -14,6 +14,7 @@
 ## Current preview limitations
 
 - No approved staging WordPress/WooCommerce URL or public Store API endpoint has been supplied. Therefore catalog requests and live product/category filtering have not been tested against real WooCommerce records; the preview correctly shows an empty state.
+- Variable-product option selection is not implemented yet. WooCommerce's Store API returns product variations through a separate `type=variation` query; this behavior needs validation against the actual approved staging catalog before building a useful inquiry option selector.
 - No demo products or prices are seeded. Real published products will appear only after an authorized staging connection is configured.
 - Privacy, Terms, Shipping and Returns pages are review frameworks, not publishable legal or operational policies. The owner must supply verified business details and approve the text.
 - No verified WhatsApp business number was supplied, so inquiry buttons remain hidden.
