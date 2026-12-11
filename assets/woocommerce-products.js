@@ -22,12 +22,13 @@
   };
 
   const productCard = (product) => {
-    if (!product || !product.name || !product.permalink) return null;
+    if (!product || !Number.isInteger(Number(product.id)) || !product.name) return null;
     const card = document.createElement('a');
     card.className = 'live-product-card';
-    const url = new URL(product.permalink, window.location.origin);
-    if (!['https:', 'http:'].includes(url.protocol)) return null;
-    card.href = url.href;
+    // Keep visitors in this read-only preview. The detail template retrieves
+    // the same published product by ID from the Store API; it never links to
+    // a potentially purchase-enabled permalink.
+    card.href = new URL(`product/index.html?product_id=${encodeURIComponent(product.id)}`, window.location.href).href;
     const image = document.createElement('img');
     image.loading = 'lazy';
     image.alt = product.images && product.images[0] && product.images[0].alt ? product.images[0].alt : '';

@@ -75,7 +75,7 @@ test('newsletter form and its styles are absent', () => {
   assert.doesNotMatch(css,/newsletter/i);
 });
 test('New Arrivals shows an empty state unless real Store API products exist', () => {
-  assert.ok(html.includes('no live WooCommerce integration or product data'));
+  assert.ok(html.includes('Product cards appear only when an approved Store API feed supplies genuine published products'));
   assert.match(storeApi,/No published products in this preview/);
   assert.match(storeApi,/fetch\(endpoint, \{ headers: \{ Accept: 'application\/json' \}, credentials: 'omit' \}\)/);
   assert.match(storeApi,/products\.map\(productCard\)/);
@@ -90,3 +90,4 @@ test('mobile, keyboard-focus, and reduced-motion rules are retained', () => {
   assert.match(css,/@media\(max-width:700px\)/);
   assert.match(baseCss,/:focus-visible/);
 });
+
