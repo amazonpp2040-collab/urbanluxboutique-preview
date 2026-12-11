@@ -242,10 +242,6 @@ for(const type of sunglassesTypes){
  promises.push(write(`categories/sunglasses/${type.slug}/index.html`,doc({title:`${type.name} Sunglasses`,description:type.copy,body:sunglassesTypeBody(type),prefix:'../../../',active:'categories',extraHead:sunglassesHead('../../../')})));
 }
 
-for(const type of sunglassesTypes){
- promises.push(write(`categories/sunglasses/${type.slug}/index.html`,doc({title:`${type.name} Sunglasses`,description:type.copy,body:sunglassesTypeBody(type),prefix:'../../../',active:'categories',extraHead:sunglassesHead('../../../')})));
-}
-
 for(const type of clothingTypes){
  promises.push(write(`categories/clothing/${type.slug}/index.html`,doc({title:`${type.name} Clothing`,description:type.copy,body:clothingTypeBody(type),prefix:'../../../',active:'categories',extraHead:clothingHead('../../../')})));
 }
