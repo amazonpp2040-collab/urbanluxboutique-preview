@@ -7,7 +7,10 @@
  grid.classList.add('is-waterfall-preview');
  grid.setAttribute('aria-label','Editorial waterfall layout preview — not product listings');
  [252,344,212,292,376,234,314,264].forEach(function(height,index){
-  var card=document.createElement('div');card.className='waterfall-slot';
+  var card=document.createElement('a');card.className='waterfall-slot waterfall-demo-link';
+  var params=new URLSearchParams({source:location.pathname,sample:String(index+1)});
+  card.href=new URL('../../../product-demo/index.html?'+params.toString(),location.href).href;
+  card.title='View layout-only detail preview '+(index+1);
   card.setAttribute('aria-label','Design placeholder '+(index+1));
   var art=document.createElement('div');art.className='waterfall-slot-art';art.style.height=height+'px';
   var label=document.createElement('span');label.textContent='Image placeholder';art.append(label);
@@ -19,7 +22,7 @@
  var state=grid.nextElementSibling;
  if(state&&state.classList.contains('catalog-state')){
   var note=document.createElement('p');
-  note.textContent='The waterfall cards above are design placeholders only. They are not verified products and have no prices, stock or purchase links.';
+  note.textContent='These clickable waterfall cards open layout-only detail previews. They are not verified products and have no prices, stock or purchase options.';
   state.append(note);
  }
 })();

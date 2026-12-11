@@ -55,3 +55,14 @@
 .waterfall-live-product:focus-visible{outline:3px solid #1457ff;outline-offset:3px}
 @media(max-width:700px){.shoe-brand-products>.waterfall-live-product{margin-bottom:12px}.waterfall-live-info{padding:10px 11px}.waterfall-live-info strong{font-size:.75rem}.waterfall-image-fallback{min-height:130px}}
 @media(max-width:390px){.shoe-brand-products>.waterfall-live-product{margin-bottom:10px}.waterfall-live-info{padding:9px}}
+
+/* Clickable layout samples and responsive noncommercial detail preview. */
+.shoe-brand-products>.waterfall-demo-link{color:inherit;text-decoration:none;cursor:pointer}
+.waterfall-demo-link:focus-visible{outline:3px solid #1457ff;outline-offset:3px}
+.waterfall-demo-link:hover .waterfall-slot-art{filter:brightness(.97)}
+.demo-detail-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,4rem);align-items:center;margin:2rem 0}
+.demo-detail-art{display:grid;place-items:center;min-height:clamp(300px,45vw,520px);padding:2rem;background:linear-gradient(145deg,#e9eef9,#dce4f2);color:#1a376b;text-align:center}
+.demo-detail-art span{font-weight:800;letter-spacing:.12em;font-size:clamp(.7rem,1.4vw,1rem)}
+.demo-detail-copy{min-width:0;overflow-wrap:anywhere}
+.demo-detail-copy h2{font-size:clamp(1.6rem,3vw,2.7rem)}
+@media(max-width:700px){.demo-detail-layout{grid-template-columns:1fr}.demo-detail-art{min-height:320px}}

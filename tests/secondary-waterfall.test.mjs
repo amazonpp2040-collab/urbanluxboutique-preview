@@ -38,3 +38,16 @@ test('live waterfall requires explicit approved taxonomy and safe image handling
  assert.match(css,/height:auto/);
  assert.match(css,/object-fit:contain/);
 });
+
+test('preview cards navigate to noncommercial detail and back',async()=>{
+ const nav=await read('assets/navigation.js');
+ const demo=await read('product-demo/index.html');
+ const js=await read('assets/demo-detail.js');
+ assert.match(nav,/waterfall-demo-link/);
+ assert.match(nav,/product-demo\\/index.html/);
+ assert.match(demo,/Not for sale/);
+ assert.match(demo,/data-demo-back/);
+ assert.match(demo,/assets\\/demo-detail.js/);
+ assert.match(js,/sample>=1/);
+ assert.match(js,/Back to category/);
+});
