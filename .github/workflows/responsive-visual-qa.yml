@@ -9,6 +9,7 @@ on:
       - 'categories/**'
       - 'assets/**'
       - 'build-site.mjs'
+      - 'scripts/responsive-visual-qa.mjs'
       - '.github/workflows/responsive-visual-qa.yml'
 
 permissions:
