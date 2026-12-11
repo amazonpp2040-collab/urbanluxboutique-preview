@@ -6,10 +6,11 @@ import {fileURLToPath} from 'node:url';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const read=(path)=>readFile(resolve(root,path),'utf8');
+const shoeBrands=[['nike','Nike'],['adidas','Adidas'],['jordan','Jordan'],['dior','Dior']];
 const routes=[
   'index.html','shop/index.html','collections/index.html',
   ...['watches','bags','shoes','clothing','sunglasses','belts','jewelry','accessories'].map(slug=>`categories/${slug}/index.html`),
-  ...['lifestyle','running','basketball','casual'].map(slug=>`categories/shoes/${slug}/index.html`),
+  ...shoeBrands.map(([slug])=>`categories/shoes/${slug}/index.html`),
   'product/index.html','about/index.html','contact/index.html','faq/index.html','privacy/index.html','terms/index.html','policy/index.html'
 ];
 const pages=await Promise.all(routes.map(read));
@@ -25,23 +26,26 @@ test('Shoes landing preserves the required editorial sections and four working c
   let last=-1;
   for(const token of order){const at=shoes.indexOf(token);assert.ok(at>last,`section order missing or misplaced: ${token}`);last=at;}
   assert.match(shoes,/Home<\/a> \/ <span>Shoes<\/span>/);
-  for(const slug of ['lifestyle','running','basketball','casual'])assert.ok(shoes.includes(`href="${slug}/index.html"`),`missing ${slug} card`);
+  assert.deepEqual([...shoes.matchAll(/class="shoe-category-card [^"]+" href="([^"]+)"/g)].map(([,href])=>href),shoeBrands.map(([slug])=>`${slug}/`));
   for(const token of ['data-category-slug="shoes"','data-catalog-search','data-catalog-sort','data-product-grid','data-catalog-state','assets/hero-shoe.svg'])assert.ok(shoes.includes(token),`missing ${token}`);
   assert.match(shoes,/No products, prices, stock or ratings are invented/);
   assert.doesNotMatch(shoes,/<(?:del|ins)[^>]*>|\$\s?\d|\b\d+\s+reviews?\b/i);
 });
 
 test('all four footwear subcategory pages have hierarchy breadcrumbs, parent navigation and real empty states',()=>{
-  for(const [slug,label] of [['lifestyle','Lifestyle'],['running','Running'],['basketball','Basketball'],['casual','Casual']]){
+  for(const [slug,label] of shoeBrands){
     const page=pages[routes.indexOf(`categories/shoes/${slug}/index.html`)];
     assert.match(page,/aria-label="Breadcrumb"/);
     assert.match(page,/href="\.\.\/\.\.\/\.\.\/index\.html">Home/);
-    assert.match(page,/href="\.\.\/index\.html">Shoes/);
+    assert.match(page,/href="\.\.\/">Shoes/);
     assert.match(page,new RegExp(`<h1 class="page-title">${label} Shoes<\\/h1>`));
-    assert.match(page,/href="\.\.\/index\.html">← Back to Shoes/);
-    assert.match(page,new RegExp(`data-category-slug="${slug}"`));
-    assert.match(page,/data-product-grid/);
-    assert.match(page,/No products, prices, stock or ratings are invented/);
+    assert.match(page,/href="\.\.\/">← Back to Shoes/);
+    assert.ok(page.includes(`<h2>About ${label}</h2>`));
+    assert.ok(page.includes('src="../../../assets/hero-shoe.svg"'));
+    assert.match(page,/<div class="shoe-brand-products" data-product-grid><\/div>/);
+    assert.ok(page.includes(`<h3>No ${label} products to display.</h3>`));
+    assert.match(page,/data-wc-store-api=""/);
+    assert.doesNotMatch(page,/assets\/catalog\.js/);
     assert.doesNotMatch(page,/<(?:del|ins)[^>]*>|\$\s?\d|\b\d+\s+reviews?\b/i);
   }
 });
@@ -49,6 +53,8 @@ test('all four footwear subcategory pages have hierarchy breadcrumbs, parent nav
 test('footwear cards use four desktop columns and two columns at tablet/mobile breakpoints',async()=>{
   const css=await read('assets/shoes-category.css');
   assert.match(css,/\.shoe-subcategory-grid\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+  assert.match(css,/\.shoe-brand-products\{columns:4;/);
+  assert.match(css,/@media\(max-width:900px\)\{\.shoe-brand-products\{columns:2\}/);
   assert.match(css,/@media\(max-width:900px\)[\s\S]*?\.shoe-subcategory-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 });
 
@@ -171,7 +177,7 @@ test('page-local links and assets resolve to files in the site tree',async()=>{
     for(const link of links){
       if(/^(?:https?:|mailto:|tel:|data:|javascript:)/i.test(link))continue;
       const target=decodeURIComponent(new URL(link,`file:///${file}`).pathname).replace(/^\//,'');
-      await access(resolve(root,target));
+      await access(resolve(root, target.endsWith('/') ? `${target}index.html` : target));
     }
   }
 });
