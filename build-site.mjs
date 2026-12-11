@@ -198,7 +198,7 @@ promises.push(write('policy/index.html',doc({title:'Shipping and Returns',descri
 for(const [slug,name] of categories){
   const index=categories.findIndex(x=>x[0]===slug)+1;
   const isShoes=slug==='shoes', isBags=slug==='bags', isWatches=slug==='watches';
-  promises.push(write(`categories/${slug}/index.html`,doc({title:name,description:isShoes?'Explore Nike, Adidas, Jordan and Dior footwear from UrbanLuxBoutique.':isBags?'Explore handbags, crossbody bags, backpacks and travel bags.':'Browse published '+name.toLowerCase()+' products from the UrbanLuxBoutique catalog.',body:isShoes?shoesLandingBody():isBags?bagLandingBody():isWatches?watchesLandingBody():categoryBody(slug,name,index),prefix:'../../',active:'categories',scripts:['assets/catalog.js'],extraHead:isShoes?'<link rel="stylesheet" href="../../assets/shoes-category.css?v=brands-v2">':isBags?bagHead('../../'):isWatches?watchHead('../../'):''})));
+  promises.push(write(`categories/${slug}/index.html`,doc({title:name,description:isShoes?'Explore Nike, Adidas, Jordan and Dior footwear from UrbanLuxBoutique.':isBags?'Explore handbags, crossbody bags, backpacks and travel bags.':isWatches?'Explore classic, sport, dress and digital watch styles.':'Browse published '+name.toLowerCase()+' products from the UrbanLuxBoutique catalog.',body:isShoes?shoesLandingBody():isBags?bagLandingBody():isWatches?watchesLandingBody():categoryBody(slug,name,index),prefix:'../../',active:'categories',scripts:['assets/catalog.js'],extraHead:isShoes?'<link rel="stylesheet" href="../../assets/shoes-category.css?v=brands-v2">':isBags?bagHead('../../'):isWatches?watchHead('../../'):''})));
 }
 
 for(const type of watchTypes){
