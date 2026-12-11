@@ -44,6 +44,22 @@ test('Shop includes real-catalog search, department, sort, reset and result cont
   for(const token of ['data-catalog-search','data-catalog-category','data-catalog-sort','data-catalog-reset','data-product-grid','data-catalog-state'])assert.ok(shop.includes(token));
 });
 
+test('local fragment navigation points to real page sections',async()=>{
+  const htmlRoutes=[...routes,'product-demo/index.html'];
+  const documents=new Map(await Promise.all(htmlRoutes.map(async route=>[route,await read(route)])));
+  const idsByRoute=new Map([...documents].map(([route,html])=>[route,new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map(match=>match[1]))]));
+  for(const [route,html] of documents){
+    for(const [,href] of html.matchAll(/href="([^"]+)"/g)){
+      if(/^(?:https?:|mailto:|tel:|data:|javascript:)/i.test(href))continue;
+      const target=new URL(href,`https://preview.invalid/${route}`);
+      if(!target.hash)continue;
+      const targetRoute=target.pathname.replace(/^\\//,'')||'index.html';
+      const ids=idsByRoute.get(targetRoute);
+      if(ids)assert.ok(ids.has(target.hash.slice(1)),`${route} links to missing #${target.hash.slice(1)} in ${targetRoute}`);
+    }
+  }
+});
+
 test('product template uses a product ID, image gallery and read-only details',()=>{
   const product=pages[routes.indexOf('product/index.html')];
   for(const token of ['data-product-detail','data-product-name','data-product-price','data-product-description','data-product-image','data-product-thumbs','data-whatsapp-open'])assert.ok(product.includes(token));
