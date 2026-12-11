@@ -9,7 +9,9 @@ const pages=[
  'categories/bags/index.html',
  'categories/watches/index.html',
  'categories/clothing/index.html',
- ...['tops','outerwear','bottoms','sets'].map(x=>'categories/clothing/'+x+'/index.html')
+ ...['tops','outerwear','bottoms','sets'].map(x=>'categories/clothing/'+x+'/index.html'),
+ 'categories/sunglasses/index.html',
+ ...['aviator','square','round','cat-eye'].map(x=>'categories/sunglasses/'+x+'/index.html')
 ];
 await mkdir('visual-qa',{recursive:true});
 const browser=await chromium.launch({headless:true});
