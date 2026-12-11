@@ -47,6 +47,8 @@ html{scroll-behavior:smooth;scroll-padding-top:5rem}
 @media(max-width:370px){.collection-grid{grid-template-columns:1fr}.collection-card{min-height:15rem}}
 
 /* V2 readability refinements; the approved layout and palette remain unchanged. */
-.hero h1{max-width:13ch;font-size:clamp(3rem,6.2vw,6rem);line-height:.95}
-@media(max-width:900px){.hero h1{font-size:clamp(2.8rem,6.5vw,5rem)}}
-@media(max-width:700px){.hero h1{max-width:12ch;font-size:clamp(2.55rem,11vw,4.2rem);line-height:.98}.style-notes-grid{grid-template-columns:1fr}}
+.hero h1{max-width:18ch;font-size:clamp(3rem,5.1vw,5.4rem);line-height:.98}
+@media(max-width:900px){.hero h1{max-width:13ch;font-size:clamp(2.6rem,5.8vw,4.1rem)}}
+@media(max-width:700px){.hero h1{max-width:12ch;font-size:clamp(2.55rem,11vw,4.2rem);line-height:.98}.why-section h2{font-size:clamp(1.55rem,6.2vw,2.2rem);line-height:1.12;text-transform:none;overflow-wrap:normal}.style-notes-grid{grid-template-columns:1fr}}
+
+@media(min-width:901px){.why-section h2{font-size:clamp(2rem,3.2vw,3.2rem)}}
