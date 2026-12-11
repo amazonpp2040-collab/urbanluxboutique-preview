@@ -10,6 +10,9 @@
   var card=document.createElement('a');card.className='waterfall-slot waterfall-demo-link';
   var params=new URLSearchParams({source:location.pathname,sample:String(index+1)});
   card.href=new URL('../../../product-demo/index.html?'+params.toString(),location.href).href;
+  card.addEventListener('click',function(){
+   try{sessionStorage.setItem('demo-scroll:'+location.pathname,String(window.scrollY));}catch{}
+  });
   card.title='View layout-only detail preview '+(index+1);
   card.setAttribute('aria-label','Design placeholder '+(index+1));
   var art=document.createElement('div');art.className='waterfall-slot-art';art.style.height=height+'px';
@@ -20,6 +23,22 @@
   meta.append(title,status);card.append(art,meta);grid.append(card);
  });
  var state=grid.nextElementSibling;
+ var pageUrl=new URL(location.href);
+ var restore=Number(pageUrl.searchParams.get('restore-demo'));
+ var returnCard=grid.children[restore-1];
+ if(returnCard){
+  pageUrl.searchParams.delete('restore-demo');
+  history.replaceState(history.state,'',pageUrl);
+  window.addEventListener('load',function(){
+   var saved=null;
+   try{saved=sessionStorage.getItem('demo-scroll:'+location.pathname);}catch{}
+   if(saved!==null&&Number.isFinite(Number(saved))){
+    window.scrollTo({top:Number(saved),behavior:'instant'});
+   }else{
+    returnCard.scrollIntoView({block:'center',behavior:'instant'});
+   }
+  },{once:true});
+ }
  if(state&&state.classList.contains('catalog-state')){
   var note=document.createElement('p');
   note.textContent='These clickable waterfall cards open layout-only detail previews. They are not verified products and have no prices, stock or purchase options.';
