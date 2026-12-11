@@ -3,7 +3,7 @@ import {mkdir} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 
-const widths=[1440,1280,768,390];
+const widths=[1440,1280,900,768,700,430,390,320];
 const pages=[
  'categories/shoes/index.html',
  'categories/bags/index.html',
@@ -33,9 +33,10 @@ try {
     title:document.title,
     heading:document.querySelector('h1')?.textContent?.trim(),
     scrollWidth:document.documentElement.scrollWidth,
-    viewportWidth:document.documentElement.clientWidth
+    viewportWidth:document.documentElement.clientWidth,
+    waterfall:(()=>{const grid=document.querySelector('.shoe-brand-products.is-waterfall-preview');if(!grid)return null;const cards=[...grid.querySelectorAll('.waterfall-slot')];const style=getComputedStyle(grid);const rects=cards.map(c=>c.getBoundingClientRect());const gridRect=grid.getBoundingClientRect();const clipped=rects.some(r=>r.left<gridRect.left-1||r.right>gridRect.right+1);const cardOverflow=cards.some(c=>c.scrollWidth>c.clientWidth+2);return {count:cards.length,columns:style.columnCount,clipped,cardOverflow};})()
    }));
-   if(!result.heading || result.scrollWidth>result.viewportWidth+2){
+   if(!result.heading || result.scrollWidth>result.viewportWidth+2 || (result.waterfall && (result.waterfall.count!==8 || result.waterfall.clipped || result.waterfall.cardOverflow || Number(result.waterfall.columns)!==(width<=700?2:width<=900?3:4)))){
     failures.push({relative,width,...result});
    }
    console.log(JSON.stringify({relative,width,...result}));

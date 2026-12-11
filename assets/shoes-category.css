@@ -21,3 +21,25 @@
 @media(max-width:900px){.shoe-brand-products{columns:3}}
 @media(max-width:700px){.shoe-brand-products{columns:2;column-gap:.7rem}.shoe-brand-products>.waterfall-slot{margin-bottom:.7rem}.waterfall-slot-meta{padding:.6rem;flex-direction:column;gap:.2rem}.waterfall-slot-art{min-height:130px;padding:.65rem}}
 @media(max-width:390px){.waterfall-slot-art span{font-size:.56rem;letter-spacing:.08em}}
+
+/* Mobile waterfall refinement: preserve variable heights without clipping labels. */
+.shoe-brand-products{column-fill:balance;max-width:100%}
+.shoe-brand-products>.waterfall-slot{box-sizing:border-box;width:100%;max-width:100%;break-inside:avoid;page-break-inside:avoid;box-shadow:0 1px 2px #1018200a}
+.waterfall-slot-art{box-sizing:border-box;overflow:hidden}
+.waterfall-slot-meta{box-sizing:border-box;min-width:0;align-items:flex-start;flex-wrap:wrap;line-height:1.4}
+.waterfall-slot-meta strong,.waterfall-slot-meta span{overflow-wrap:anywhere}
+@media(max-width:700px){
+ .shoe-brand-products{column-gap:12px;margin-top:1.2rem}
+ .shoe-brand-products>.waterfall-slot{margin-bottom:12px}
+ .waterfall-slot-art{padding:12px}
+ .waterfall-slot-meta{padding:10px 11px;min-height:67px;justify-content:flex-start}
+ .waterfall-slot-meta strong{font-size:clamp(.68rem,2.9vw,.78rem)}
+ .waterfall-slot-meta span{font-size:clamp(.63rem,2.6vw,.72rem)}
+ .shoe-brand-products.is-waterfall-preview+.catalog-state{margin-top:16px}
+}
+@media(max-width:390px){
+ .shoe-brand-products{column-gap:10px}
+ .shoe-brand-products>.waterfall-slot{margin-bottom:10px}
+ .waterfall-slot-art{padding:10px}
+ .waterfall-slot-meta{padding:9px;min-height:64px}
+}

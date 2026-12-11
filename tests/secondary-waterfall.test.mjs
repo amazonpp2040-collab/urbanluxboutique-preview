@@ -12,3 +12,15 @@ test('waterfall is clearly noncommercial and responsive',async()=>{
  assert.match(nav,/Image placeholder/);assert.match(nav,/Not for sale/);assert.match(nav,/no prices, stock or purchase links/);
  assert.match(css,/columns:4/);assert.match(css,/columns:3/);assert.match(css,/columns:2/);assert.ok(build.includes('waterfall-slot-art'));
 });
+
+test('mobile waterfall refinement has protected card widths and spacing',async()=>{
+ const css=await read('assets/shoes-category.css');
+ assert.match(css,/break-inside:avoid/);
+ assert.match(css,/overflow-wrap:anywhere/);
+ assert.match(css,/column-gap:12px/);
+ assert.match(css,/column-gap:10px/);
+ const qa=await read('scripts/responsive-visual-qa.mjs');
+ assert.match(qa,/320/);
+ assert.match(qa,/cardOverflow/);
+ assert.match(qa,/clipped/);
+});
