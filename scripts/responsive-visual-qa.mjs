@@ -11,7 +11,13 @@ const pages=[
  'categories/clothing/index.html',
  ...['tops','outerwear','bottoms','sets'].map(x=>'categories/clothing/'+x+'/index.html'),
  'categories/sunglasses/index.html',
- ...['aviator','square','round','cat-eye'].map(x=>'categories/sunglasses/'+x+'/index.html')
+ ...['aviator','square','round','cat-eye'].map(x=>'categories/sunglasses/'+x+'/index.html'),
+ 'categories/belts/index.html',
+ ...['leather','woven','statement','minimal'].map(x=>'categories/belts/'+x+'/index.html'),
+ 'categories/jewelry/index.html',
+ ...['necklaces','bracelets','rings','earrings'].map(x=>'categories/jewelry/'+x+'/index.html'),
+ 'categories/accessories/index.html',
+ ...['hats','scarves','wallets','small-goods'].map(x=>'categories/accessories/'+x+'/index.html')
 ];
 await mkdir('visual-qa',{recursive:true});
 const browser=await chromium.launch({headless:true});
