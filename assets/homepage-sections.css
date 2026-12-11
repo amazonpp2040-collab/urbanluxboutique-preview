@@ -26,8 +26,8 @@ html{scroll-behavior:smooth;scroll-padding-top:5rem}
 .collection-card-light{background:#f1f4fa;color:var(--ulb-black)}
 .collection-card-light:hover{color:var(--ulb-black)}
 .collection-card-light .collection-kicker,.collection-card-light>span:last-child{color:var(--ulb-black)}
-.collection-card strong{position:relative;z-index:2;max-width:9ch;font-size:clamp(1.8rem,2.7vw,2.7rem);line-height:.98}
-.collection-art{position:absolute;z-index:-1;right:-.2rem;top:3.5rem;display:grid;place-items:center;width:9.5rem;height:9.5rem;border:2px solid currentColor;border-radius:50%;font:500 4.5rem Georgia,serif;opacity:.26}
+.collection-card .collection-kicker,.collection-card>span:last-child{position:relative;z-index:2}.collection-card strong{position:relative;z-index:2;max-width:9ch;font-size:clamp(1.8rem,2.7vw,2.7rem);line-height:.98}
+.collection-art{position:absolute;z-index:0;right:-.2rem;top:3.5rem;display:grid;place-items:center;width:9.5rem;height:9.5rem;border:2px solid currentColor;border-radius:50%;font:500 4.5rem Georgia,serif;opacity:.26}
 .collection-art-sneaker{border-radius:48% 52% 35% 65%;transform:rotate(-22deg)}
 .collection-art-bag{width:7.5rem;height:8rem;right:1rem;top:4.1rem;border-radius:1rem 1rem 2.5rem 2.5rem}
 .collection-art-bag:before{content:"";position:absolute;top:-2rem;width:3.6rem;height:2.8rem;border:2px solid currentColor;border-bottom:0;border-radius:3rem 3rem 0 0}
