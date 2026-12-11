@@ -17,3 +17,31 @@ html{scroll-behavior:smooth;scroll-padding-top:5rem}
 @media(max-width:640px){.section-heading{display:block}.section-heading>p{margin-top:.75rem}.why-section .section-heading>div{min-width:0}.why-section h2{max-width:100%;font-size:clamp(1.55rem,6.2vw,2.2rem);line-height:1.12;text-transform:none;overflow-wrap:normal}.footwear-section .category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-grid{grid-template-columns:1fr}.collection-card{min-height:14rem}.story-layout,.newsletter-layout{grid-template-columns:1fr}.story-art{min-height:15rem}.story-art span:first-child{font-size:10rem}.principle-grid{grid-template-columns:1fr}.journal-empty{grid-template-columns:1fr;gap:1rem}.journal-shape{min-height:10rem}.empty-state{align-items:flex-start;padding:1.2rem}.product-grid{gap:.75rem}.live-product-meta{padding:.8rem}.newsletter-form{grid-template-columns:1fr}.newsletter-form button{width:100%}}
 .demo-detail-link{margin:1rem 0 0;color:var(--ulb-muted)}
 
+
+/* Homepage refinement: richer collection cards while preserving Issue #2 palette. */
+.primary-nav ul{gap:clamp(.8rem,1.7vw,1.6rem)}
+.collection-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.collection-card{position:relative;min-height:22rem;overflow:hidden;isolation:isolate}
+.collection-card>span:last-child{max-width:22ch;line-height:1.5}
+.collection-card-light{background:#f1f4fa;color:var(--ulb-black)}
+.collection-card-light:hover{color:var(--ulb-black)}
+.collection-card-light .collection-kicker,.collection-card-light>span:last-child{color:var(--ulb-black)}
+.collection-card strong{position:relative;z-index:2;max-width:9ch;font-size:clamp(1.8rem,2.7vw,2.7rem);line-height:.98}
+.collection-art{position:absolute;z-index:-1;right:-.2rem;top:3.5rem;display:grid;place-items:center;width:9.5rem;height:9.5rem;border:2px solid currentColor;border-radius:50%;font:500 4.5rem Georgia,serif;opacity:.26}
+.collection-art-sneaker{border-radius:48% 52% 35% 65%;transform:rotate(-22deg)}
+.collection-art-bag{width:7.5rem;height:8rem;right:1rem;top:4.1rem;border-radius:1rem 1rem 2.5rem 2.5rem}
+.collection-art-bag:before{content:"";position:absolute;top:-2rem;width:3.6rem;height:2.8rem;border:2px solid currentColor;border-bottom:0;border-radius:3rem 3rem 0 0}
+.collection-art-watch{width:6.5rem;height:6.5rem;right:1.2rem;top:4.2rem;border-width:8px}
+.collection-art-watch:before{content:"";position:absolute;width:2.2rem;height:11rem;border:2px solid currentColor;border-radius:1rem;z-index:-1}
+.collection-art-shades{width:10rem;height:4.5rem;top:5rem;border-radius:2rem}
+.collection-art-shades:before{content:"";position:absolute;left:50%;top:50%;width:1rem;border-top:2px solid currentColor}
+.collection-card:hover .collection-art{opacity:.42;transform:translateY(-4px) rotate(-8deg)}
+.style-notes-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ulb-rule);border-left:1px solid var(--ulb-rule)}
+.style-notes-grid article{display:flex;min-height:17rem;flex-direction:column;align-items:flex-start;padding:1.5rem;border-right:1px solid var(--ulb-rule);border-bottom:1px solid var(--ulb-rule);background:#fff}
+.note-index{color:var(--ulb-blue);font-size:.68rem;font-weight:900;letter-spacing:.15em}
+.style-notes-grid h3{margin:2.1rem 0 .5rem;font:500 clamp(1.45rem,2.2vw,2rem)/1.08 Georgia,serif}
+.style-notes-grid p{margin:0 0 1.3rem;color:var(--ulb-muted);line-height:1.65}
+.style-notes-grid .text-link{margin-top:auto}
+@media(max-width:900px){.collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-card{min-height:19rem}.style-notes-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-card{min-height:17rem;padding:1rem}.collection-card strong{font-size:clamp(1.45rem,5.5vw,2rem)}.collection-art{width:6.5rem;height:6.5rem;top:3.2rem;font-size:3rem}.collection-art-bag{width:5.5rem;height:6rem;top:3.6rem}.collection-art-watch{width:4.5rem;height:4.5rem;top:3.7rem}.collection-art-watch:before{height:8rem}.collection-art-shades{width:7rem;height:3.2rem;top:4.2rem}.style-notes-grid article{min-height:0;padding:1.25rem}.style-notes-grid h3{margin-top:1.25rem}}
+@media(max-width:370px){.collection-grid{grid-template-columns:1fr}.collection-card{min-height:15rem}}
