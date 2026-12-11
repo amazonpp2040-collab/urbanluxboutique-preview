@@ -25,6 +25,10 @@ test('Contact form is a local preview interaction and cannot transmit or retain 
   const css=await read('assets/site-pages.css');
   for(const id of ['contact-name','contact-email','contact-topic','contact-message'])assert.match(html,new RegExp(`for="${id}"`),id);
   assert.match(html,/data-contact-form/);
+  const form=html.match(/<form\b[\s\S]*?<\/form>/)?.[0]||'';
+  assert.match(form,/method="get"/);
+  assert.match(form,/action="#contact-preview-form"/);
+  assert.doesNotMatch(form,/<(?:input|select|textarea)\b[^>]*\bname=/i);
   assert.match(html,/type="email"/);
   assert.match(html,/required/);
   assert.match(html,/assets\/contact-form\.js/);

@@ -30,7 +30,7 @@ The GitHub Pages preview remains `noindex,nofollow`. Before any public launch, t
 - No WooCommerce endpoint is configured for the public preview; catalog pages show a truthful empty state.
 - Do not seed products, prices, stock, testimonials, or contact details.
 - Cart, checkout, add-to-cart, and payment are absent.
-- The Contact page form is a local-only interaction demonstration. It validates fields in the browser and explicitly confirms that no message was sent or retained.
+- The Contact page form is a local-only interaction demonstration. It validates fields in the browser and explicitly confirms that no message was sent or retained. Its fallback GET has no named controls, so form values are not included if JavaScript is unavailable.
 - Privacy, Terms, and Shipping & Returns pages remain review frameworks. They are not approved legal or operational commitments.
 
 ## Rollback
