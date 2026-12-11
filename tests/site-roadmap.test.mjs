@@ -9,13 +9,47 @@ const read=(path)=>readFile(resolve(root,path),'utf8');
 const routes=[
   'index.html','shop/index.html','collections/index.html',
   ...['watches','bags','shoes','clothing','sunglasses','belts','jewelry','accessories'].map(slug=>`categories/${slug}/index.html`),
+  ...['lifestyle','running','basketball','casual'].map(slug=>`categories/shoes/${slug}/index.html`),
   'product/index.html','about/index.html','contact/index.html','faq/index.html','privacy/index.html','terms/index.html','policy/index.html'
 ];
 const pages=await Promise.all(routes.map(read));
 
-test('all 18 required website routes exist plus the illustrative detail page',async()=>{
+test('all 22 required website routes exist plus the illustrative detail page',async()=>{
   for(const route of [...routes,'product-demo/index.html'])await access(resolve(root,route));
-  assert.equal(routes.length,18);
+  assert.equal(routes.length,22);
+});
+
+test('Shoes landing preserves the required editorial sections and four working category entries',()=>{
+  const shoes=pages[routes.indexOf('categories/shoes/index.html')];
+  const order=['class="shoe-hero"','aria-label="Breadcrumb"','<h1 class="page-title">Shoes for every direction.</h1>','class="section shoe-intro"','id="shoe-categories"','class="section shoe-featured"','id="shoe-catalog"','class="section section-muted shoe-story"'];
+  let last=-1;
+  for(const token of order){const at=shoes.indexOf(token);assert.ok(at>last,`section order missing or misplaced: ${token}`);last=at;}
+  assert.match(shoes,/Home<\/a> \/ <span>Shoes<\/span>/);
+  for(const slug of ['lifestyle','running','basketball','casual'])assert.ok(shoes.includes(`href="${slug}/index.html"`),`missing ${slug} card`);
+  for(const token of ['data-category-slug="shoes"','data-catalog-search','data-catalog-sort','data-product-grid','data-catalog-state','assets/hero-shoe.svg'])assert.ok(shoes.includes(token),`missing ${token}`);
+  assert.match(shoes,/No products, prices, stock or ratings are invented/);
+  assert.doesNotMatch(shoes,/<(?:del|ins)[^>]*>|\$\s?\d|\b\d+\s+reviews?\b/i);
+});
+
+test('all four footwear subcategory pages have hierarchy breadcrumbs, parent navigation and real empty states',()=>{
+  for(const [slug,label] of [['lifestyle','Lifestyle'],['running','Running'],['basketball','Basketball'],['casual','Casual']]){
+    const page=pages[routes.indexOf(`categories/shoes/${slug}/index.html`)];
+    assert.match(page,/aria-label="Breadcrumb"/);
+    assert.match(page,/href="\.\.\/\.\.\/\.\.\/index\.html">Home/);
+    assert.match(page,/href="\.\.\/index\.html">Shoes/);
+    assert.match(page,new RegExp(`<h1 class="page-title">${label} Shoes<\\/h1>`));
+    assert.match(page,/href="\.\.\/index\.html">← Back to Shoes/);
+    assert.match(page,new RegExp(`data-category-slug="${slug}"`));
+    assert.match(page,/data-product-grid/);
+    assert.match(page,/No products, prices, stock or ratings are invented/);
+    assert.doesNotMatch(page,/<(?:del|ins)[^>]*>|\$\s?\d|\b\d+\s+reviews?\b/i);
+  }
+});
+
+test('footwear cards use four desktop columns and two columns at tablet/mobile breakpoints',async()=>{
+  const css=await read('assets/shoes-category.css');
+  assert.match(css,/\.shoe-subcategory-grid\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+  assert.match(css,/@media\(max-width:900px\)[\s\S]*?\.shoe-subcategory-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 });
 
 test('homepage includes the shared page stylesheet exactly once',()=>{
@@ -52,13 +86,13 @@ test('Shop includes real-catalog search, department, sort, reset and result cont
 test('local fragment navigation points to real page sections',async()=>{
   const htmlRoutes=[...routes,'product-demo/index.html'];
   const documents=new Map(await Promise.all(htmlRoutes.map(async route=>[route,await read(route)])));
-  const idsByRoute=new Map([...documents].map(([route,html])=>[route,new Set([...html.matchAll(/id="([^"]+)"/g)].map(match=>match[1]))]));
+  const idsByRoute=new Map([...documents].map(([route,html])=>[route,new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]))]));
   for(const [route,html] of documents){
     for(const [,href] of html.matchAll(/href="([^"]+)"/g)){
       if(/^(?:https?:|mailto:|tel:|data:|javascript:)/i.test(href))continue;
       const target=new URL(href,`https://preview.invalid/${route}`);
       if(!target.hash)continue;
-      const targetRoute=target.pathname.slice(1)||'index.html';
+      const targetRoute=target.pathname.replace(/^\//,'')||'index.html';
       const ids=idsByRoute.get(targetRoute);
       if(ids)assert.ok(ids.has(target.hash.slice(1)),`${route} links to missing #${target.hash.slice(1)} in ${targetRoute}`);
     }
@@ -150,3 +184,4 @@ test('all relevant JavaScript source parses as ECMAScript modules/scripts',async
     assert.doesNotMatch(source,/<script|<\/script>/,file);
   }
 });
+
