@@ -18,6 +18,11 @@ test('all 18 required website routes exist plus the illustrative detail page',as
   assert.equal(routes.length,18);
 });
 
+test('homepage includes the shared page stylesheet exactly once',()=>{
+  const home=pages[routes.indexOf('index.html')];
+  assert.equal([...home.matchAll(/<link rel="stylesheet" href="assets\/site-pages\.css">/g)].length,1);
+});
+
 test('all routes share the same navigation destinations and information footer',()=>{
   const navPaths=['shop/index.html','collections/index.html','#departments-title','about/index.html','contact/index.html'];
   for(let i=0;i<pages.length;i++){

@@ -50,6 +50,7 @@ const homeShell=shell('', '');
 home=home.replace(/<a class="skip-link"[\s\S]*?<\/header>/,homeShell.header);
 home=home.replace(/<footer class="footer">[\s\S]*?<\/footer>/,homeShell.footer);
 home=home.replace(/<html lang="en">/,'<html lang="en" data-wc-store-api="" data-catalog-base="" data-whatsapp-number="">');
+home=home.replace(/<link rel="stylesheet" href="assets\/site-pages\.css">\s*/g,'');
 home=home.replace(/<\/head>/,'  <link rel="stylesheet" href="assets/site-pages.css">\n</head>');
 home=home.replace(/<p class="preview-footnote">[\s\S]*?<\/p>/,'<p class="preview-footnote">Only data returned by the approved public WooCommerce product feed is displayed. Empty and unavailable states never use substitute products.</p>');
 promises.push(write('index.html',home));
