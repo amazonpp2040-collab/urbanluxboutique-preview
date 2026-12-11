@@ -59,12 +59,12 @@ test('each department points to its matching category destination', () => {
   }
 });
 test('all original and new visual assets have alt text', () => {
-  const images=[...html.matchAll(/<img\\b[^>]*>/g)].map(m=>m[0]);
+  const images=html.split('<img ').slice(1).map(item=>item.split('>')[0]);
   assert.ok(images.length>=5);
-  for(const image of images) assert.match(image,/\\balt="[^"]*"/);
+  for(const image of images) assert.ok(image.includes('alt="'));
 });
 test('homepage CSS braces are balanced', () => {
-  assert.equal((css.match(/\\{/g)||[]).length,(css.match(/\\}/g)||[]).length);
+  assert.equal(css.split('{').length,css.split('}').length);
 });
 test('same-page navigation targets existing IDs', () => {
   const ids=new Set(matchValues(/\bid="([^"]+)"/g,html));
