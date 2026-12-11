@@ -52,6 +52,20 @@ test('desktop and mobile navigation expose all requested destinations', () => {
   assert.match(html,/aria-expanded="false" aria-controls="primary-navigation"/);
   assert.ok(html.includes('aria-label="Footer"')); assert.ok(html.includes('aria-label="Information"'));
 });
+test('each department points to its matching category destination', () => {
+  const destinations = {Watches:'watches',Bags:'bags',Shoes:'shoes',Clothing:'clothing',Sunglasses:'sunglasses',Belts:'belts',Jewelry:'jewelry',Accessories:'accessories'};
+  for (const [name,slug] of Object.entries(destinations)) {
+    assert.ok(html.includes('href="categories/'+slug+'/index.html">'), name+' category link missing');
+  }
+});
+test('all original and new visual assets have alt text', () => {
+  const images=[...html.matchAll(/<img\\b[^>]*>/g)].map(m=>m[0]);
+  assert.ok(images.length>=5);
+  for(const image of images) assert.match(image,/\\balt="[^"]*"/);
+});
+test('homepage CSS braces are balanced', () => {
+  assert.equal((css.match(/\\{/g)||[]).length,(css.match(/\\}/g)||[]).length);
+});
 test('same-page navigation targets existing IDs', () => {
   const ids=new Set(matchValues(/\bid="([^"]+)"/g,html));
   for(const target of matchValues(/href="#([^"]+)"/g,html)) assert.ok(ids.has(target),'missing anchor '+target);
