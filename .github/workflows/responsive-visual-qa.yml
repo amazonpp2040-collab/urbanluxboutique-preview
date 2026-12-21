@@ -1,0 +1,49 @@
+name: Responsive visual QA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - codex/full-homepage-preview
+    paths:
+      - 'categories/**'
+      - 'assets/**'
+      - 'build-site.mjs'
+      - 'scripts/responsive-visual-qa.mjs'
+      - 'scripts/product-demo-qa.mjs'
+      - 'scripts/catalog-v1-qa.mjs'
+      - '.github/workflows/responsive-visual-qa.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium tooling
+        run: |
+          npm install --no-save --package-lock=false playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Capture responsive pages and check horizontal overflow
+        run: node scripts/responsive-visual-qa.mjs
+      - name: Verify product detail interactions at six widths
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --retry 5 --retry-connrefused --fail --silent http://127.0.0.1:8080/ -o /dev/null
+          PREVIEW_URL=http://127.0.0.1:8080/ node scripts/product-demo-qa.mjs
+          PREVIEW_URL=http://127.0.0.1:8080/ node scripts/catalog-v1-qa.mjs
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: responsive-qa-screenshots
+          path: visual-qa/
+          retention-days: 7

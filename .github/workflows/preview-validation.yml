@@ -1,0 +1,31 @@
+name: Preview validation
+
+on:
+  push:
+    branches:
+      - codex/full-homepage-preview
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check generator syntax
+        run: node --check build-site.mjs
+      - name: Build preview pages
+        run: node build-site.mjs
+      - name: Run all regression tests
+        run: node --test tests/*.test.mjs
+      - name: Ensure generated files are committed
+        run: git diff --exit-code
